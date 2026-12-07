@@ -2413,3 +2413,74 @@ html{scroll-behavior:smooth;}
     .gg-festive-banner::after { right: 2%; }
     .gg-festive-banner .festive-decor { font-size: 13px; letter-spacing: 3px; }
 }
+
+
+/* CHRISTMAS HOMEPAGE DETAILS */
+.gg-snowfall {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: .62;
+    background-image:
+        radial-gradient(3px 3px at 20px 30px, rgba(255,255,255,.95) 98%, transparent),
+        radial-gradient(2px 2px at 80px 120px, rgba(255,255,255,.85) 98%, transparent),
+        radial-gradient(2px 2px at 150px 70px, rgba(255,255,255,.9) 98%, transparent),
+        radial-gradient(3px 3px at 220px 180px, rgba(255,255,255,.9) 98%, transparent),
+        radial-gradient(2px 2px at 280px 40px, rgba(255,255,255,.8) 98%, transparent);
+    background-size: 320px 240px;
+    animation: gg-snow-fall 13s linear infinite;
+}
+@keyframes gg-snow-fall {
+    from { background-position: 0 -240px; }
+    to { background-position: 80px 240px; }
+}
+.gg-santa-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 auto 8px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-shadow: 0 2px 8px rgba(0,0,0,.35);
+}
+.gg-santa-icon {
+    display: inline-block;
+    font-size: 38px;
+    line-height: 1;
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,.2));
+    animation: gg-santa-bob 3s ease-in-out infinite;
+}
+@keyframes gg-santa-bob {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-5px) rotate(3deg); }
+}
+.gg-home-more-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+}
+.gg-home-more-button {
+    min-width: 150px;
+    padding: 12px 28px;
+    border: 1px solid #245747;
+    border-radius: 28px;
+    background: #245747;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+}
+.gg-home-more-button:hover {
+    background: #173d32;
+    transform: translateY(-1px);
+}
+.gg-home-more-button[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+    .gg-snowfall, .gg-santa-icon { animation: none; }
+}
