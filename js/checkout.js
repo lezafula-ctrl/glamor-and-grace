@@ -13,6 +13,55 @@ function escapeCheckoutText(value) {
     })[char]);
 }
 
+
+function ggCopyButton(value, label) {
+    return '<button type="button" class="gg-copy-button" data-copy-value="' +
+        escapeCheckoutText(value) + '" aria-label="Copy ' + escapeCheckoutText(label) + '">Copy</button>';
+}
+
+function setupPaymentCopyButtons(container) {
+    if (!container || container.dataset.copyReady === "true") return;
+    container.dataset.copyReady = "true";
+
+    container.addEventListener("click", async event => {
+        const button = event.target.closest(".gg-copy-button");
+        if (!button) return;
+
+        const value = button.getAttribute("data-copy-value") || "";
+        const originalText = button.textContent;
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(value);
+            } else {
+                const field = document.createElement("textarea");
+                field.value = value;
+                field.setAttribute("readonly", "");
+                field.style.position = "fixed";
+                field.style.opacity = "0";
+                document.body.appendChild(field);
+                field.select();
+                const copied = document.execCommand("copy");
+                field.remove();
+                if (!copied) throw new Error("Copy was not available");
+            }
+            button.textContent = "Copied!";
+            button.classList.add("is-copied");
+            window.setTimeout(() => {
+                button.textContent = originalText;
+                button.classList.remove("is-copied");
+            }, 1600);
+        } catch (error) {
+            button.textContent = "Try again";
+            window.setTimeout(() => { button.textContent = originalText; }, 1800);
+        }
+    });
+}
+
+function ggPaymentDetailRow(label, value) {
+    return '<div><span>' + escapeCheckoutText(label) + '</span><div class="gg-copy-value"><strong>' +
+        escapeCheckoutText(value) + '</strong>' + ggCopyButton(value, label) + '</div></div>';
+}
+
 function getCheckoutTotal(deliveryFee = 0) {
     return getCartSubtotal() + deliveryFee;
 }
@@ -212,16 +261,18 @@ async function submitCheckoutOrder(form) {
                     '<div class="gg-reference-card">' +
                         '<span>YOUR ORDER REFERENCE</span>' +
                         '<strong>' + escapeCheckoutText(paymentReference) + '</strong>' +
+                        ggCopyButton(paymentReference, "order reference") +
                         '<small>Use this reference when making your bank transfer.</small>' +
                     '</div>' +
-                    '<div class="gg-payment-total"><span>Total to pay</span><strong>R' + actualTotal.toFixed(2) + '</strong></div>' +
+                    '<div class="gg-payment-total"><span>Total to pay</span><div class="gg-copy-value"><strong>R' + actualTotal.toFixed(2) + '</strong>' +
+                    ggCopyButton(actualTotal.toFixed(2), "amount to pay") + '</div></div>' +
                     '<div class="gg-bank-card">' +
                         '<div class="gg-success-section-heading"><span>01</span><div><h3>Make your payment</h3><p>Use the bank details below to pay for your order.</p></div></div>' +
                         '<div class="gg-bank-details">' +
-                            '<div><span>Bank</span><strong>GoTyme Bank</strong></div>' +
-                            '<div><span>Account name</span><strong>Glamor and Grace</strong></div>' +
-                            '<div><span>Account number</span><strong>51133813751</strong></div>' +
-                            '<div><span>Payment reference</span><strong>' + escapeCheckoutText(paymentReference) + '</strong></div>' +
+                            ggPaymentDetailRow("Bank", "GoTyme Bank") +
+                            ggPaymentDetailRow("Account name", "Glamor and Grace") +
+                            ggPaymentDetailRow("Account number", "51133813751") +
+                            ggPaymentDetailRow("Payment reference", paymentReference) +
                         '</div>' +
                         '<p class="gg-payment-reminder">Please enter the reference exactly as shown. Your order will only be processed once the payment reflects in our account.</p>' +
                     '</div>' +
@@ -234,6 +285,7 @@ async function submitCheckoutOrder(form) {
                     '<p class="gg-thankyou-note">Thank you for supporting Glamor &amp; Grace. We will update your order once your payment has been verified. 💗</p>' +
                 '</div>'
         }
+        setupPaymentCopyButtons(success);
         form.hidden = true;
         if (success) {
             success.scrollIntoView({ behavior: "smooth", block: "start" });
