@@ -265,7 +265,7 @@ async function submitCheckoutOrder(form) {
                         '<small>Use this reference when making your bank transfer.</small>' +
                     '</div>' +
                     '<div class="gg-payment-total"><span>Total to pay</span><div class="gg-copy-value"><strong>R' + actualTotal.toFixed(2) + '</strong>' +
-                    ggCopyButton(actualTotal.toFixed(2), "amount to pay") + '</div></div>' +
+                    ggCopyButton("R" + actualTotal.toFixed(2), "amount to pay") + '</div></div>' +
                     '<div class="gg-bank-card">' +
                         '<div class="gg-success-section-heading"><span>01</span><div><h3>Make your payment</h3><p>Use the bank details below to pay for your order.</p></div></div>' +
                         '<div class="gg-bank-details">' +
