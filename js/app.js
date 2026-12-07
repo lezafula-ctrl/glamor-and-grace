@@ -94,13 +94,40 @@ function createProductCard(product) {
 // HOMEPAGE PRODUCTS
 // ========================================
 
+function renderHomeProductSection(container, items, buttonId, emptyMessage) {
+    if (!container) return;
+
+    const button = document.getElementById(buttonId);
+    const initialCount = 4;
+    let expanded = false;
+
+    function render() {
+        const visibleItems = expanded ? items : items.slice(0, initialCount);
+        container.innerHTML = visibleItems.length
+            ? visibleItems.map(createProductCard).join("")
+            : "<p>" + emptyMessage + "</p>";
+
+        if (button) {
+            const canExpand = items.length > initialCount;
+            button.hidden = !canExpand;
+            button.textContent = expanded ? "See Less" : "See More";
+            button.setAttribute("aria-expanded", String(expanded));
+        }
+    }
+
+    if (button) {
+        button.addEventListener("click", () => {
+            expanded = !expanded;
+            render();
+        });
+    }
+
+    render();
+}
+
 function displayProducts() {
-
-    const specialContainer =
-        document.getElementById("special-products");
-
-    const featuredContainer =
-        document.getElementById("featured-products");
+    const specialContainer = document.getElementById("special-products");
+    const featuredContainer = document.getElementById("featured-products");
 
     if (!specialContainer && !featuredContainer) {
         displayShopProducts();
@@ -108,27 +135,14 @@ function displayProducts() {
     }
 
     if (specialContainer) {
-    const specials = products.filter(
-        product => product.category === "Specials"
-    );
-
-    specialContainer.innerHTML =
-        specials.length
-        ? specials.map(createProductCard).join("")
-        : "<p>No specials available yet.</p>";
-}
-
+        const specials = products.filter(product => product.category === "Specials");
+        renderHomeProductSection(specialContainer, specials, "special-products-more", "No specials available yet.");
+    }
 
     if (featuredContainer) {
-
-    const featuredProducts =
-        products.filter(product => product.stock > 0);
-
-    featuredContainer.innerHTML =
-        featuredProducts.length
-        ? featuredProducts.map(createProductCard).join("")
-        : "<p>Featured products coming soon.</p>";
-}
+        const featuredProducts = products.filter(product => product.stock > 0);
+        renderHomeProductSection(featuredContainer, featuredProducts, "featured-products-more", "Featured products coming soon.");
+    }
 }
 
 
