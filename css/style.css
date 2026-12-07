@@ -2352,3 +2352,64 @@ html{scroll-behavior:smooth;}
     .gg-pwa-card-copy span { font-size: 11px; }
     .gg-pwa-install { padding: 9px 11px; }
 }
+
+
+/* FESTIVE SEASON ANNOUNCEMENT */
+.gg-festive-banner {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(115deg, #173d32, #245747 52%, #173d32);
+    color: #fffaf4;
+    border-bottom: 3px solid #e8c98e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 13px 15px;
+    text-align: center;
+    line-height: 1.45;
+}
+.gg-festive-banner::before,
+.gg-festive-banner::after {
+    content: "✦";
+    position: absolute;
+    color: #f3d6df;
+    opacity: .65;
+    font-size: 22px;
+    top: 18px;
+}
+.gg-festive-banner::before { left: 5%; }
+.gg-festive-banner::after { right: 5%; }
+.gg-festive-banner > span:not(.festive-decor) {
+    color: #f8e7d2;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+.gg-festive-banner strong {
+    color: #f5d9a5;
+    font-family: Georgia, serif;
+    font-size: clamp(21px, 4vw, 29px);
+    letter-spacing: 2px;
+}
+.gg-festive-banner > span:nth-of-type(2) {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .2px;
+}
+.gg-festive-banner small {
+    color: #fffaf4;
+    font-size: 12px;
+}
+.gg-festive-banner .festive-decor {
+    color: #f5d9a5;
+    font-size: 15px;
+    letter-spacing: 5px;
+}
+@media (max-width: 480px) {
+    .gg-festive-banner { padding: 11px 10px; }
+    .gg-festive-banner::before { left: 2%; }
+    .gg-festive-banner::after { right: 2%; }
+    .gg-festive-banner .festive-decor { font-size: 13px; letter-spacing: 3px; }
+}
