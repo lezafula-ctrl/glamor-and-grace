@@ -113,49 +113,27 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function renderProducts() {
-        if (!products.length) {
-            list.innerHTML = "<p>No products found.</p>";
-            return;
-        }
-
-        list.innerHTML = products.map(product => {
-            const id = escapeHTML(product.id);
-            const image = product.image_url || product.image || "";
-
-            return `
-                <article class="admin-card" style="margin:12px 0;">
-                    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
-                        ${image
-                            ? `<img src="${escapeHTML(image)}"
-                                alt="${escapeHTML(product.name)}"
-                                style="width:75px;height:75px;object-fit:contain;"
-                                onerror="this.style.display='none'">`
-                            : "<span>No image</span>"}
-
-                        <div style="flex:1;min-width:180px;">
-                            <strong>${escapeHTML(product.name || "Unnamed product")}</strong>
-                            <p style="margin:5px 0;">
-                                ${escapeHTML(product.category || "No category")}
-                                · ${money(product.price)}
-                            </p>
-                            <p style="margin:5px 0;">
-                                Stock: ${Number(product.stock || 0)}
-                                — ${stockLabel(product.stock)}
-                            </p>
-                        </div>
-
-                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                            <button type="button" class="primary-button"
-                                data-edit-id="${id}">Edit</button>
-                            <button type="button" class="remove-item"
-                                data-delete-id="${id}">Remove</button>
-                        </div>
-                    </div>
-                </article>`;
+        const toggle = document.getElementById("gg-products-toggle");
+        if (!products.length) { list.innerHTML = "<p>No products found.</p>"; if (toggle) toggle.hidden = true; return; }
+        const expanded = toggle?.dataset.expanded === "true";
+        list.innerHTML = products.map((product, index) => {
+            const id = escapeHTML(product.id), image = product.image_url || product.image || "";
+            return `<article class="admin-card gg-managed-product" style="margin:12px 0;${index >= 4 && !expanded ? "display:none;" : ""}">
+                <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+                ${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async" style="width:75px;height:75px;object-fit:contain;" onerror="this.style.display='none'">` : "<span>No image</span>"}
+                <div style="flex:1;min-width:180px;"><strong>${escapeHTML(product.name || "Unnamed product")}</strong><p style="margin:5px 0;">${escapeHTML(product.category || "No category")} · ${money(product.price)}</p><p style="margin:5px 0;">Stock: ${Number(product.stock || 0)} — ${stockLabel(product.stock)}</p></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="primary-button" data-edit-id="${id}">Edit</button><button type="button" class="remove-item" data-delete-id="${id}">Remove</button></div></div></article>`;
         }).join("");
+        if (toggle) { toggle.hidden = products.length <= 4; toggle.dataset.expanded = String(expanded); toggle.textContent = expanded ? "See Less" : "See More (" + (products.length - 4) + ")"; }
     }
 
-    async function loadProducts() {
+    document.getElementById("gg-products-toggle")?.addEventListener("click", () => {
+        const toggle = document.getElementById("gg-products-toggle");
+        toggle.dataset.expanded = String(toggle.dataset.expanded !== "true");
+        renderProducts();
+    });
+
+async function loadProducts() {
         status.textContent = "Loading products...";
 
         try {
