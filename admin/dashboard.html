@@ -7,6 +7,7 @@
     <title>Admin Dashboard | Glamor & Grace</title>
 
     <link rel="stylesheet" href="../css/style.css">
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#f3d6df">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../js/supabase-config.js"></script>
@@ -55,9 +56,7 @@
                     GLAMOR & GRACE
                 </p>
 
-                <h1>
-                    Dashboard
-                </h1>
+                <h1>Dashboard</h1><button type="button" id="gg-dashboard-install" class="primary-button" hidden>Install Dashboard</button><p id="gg-dashboard-install-help" role="status"></p>
 
             </div>
 
@@ -221,9 +220,8 @@
         Loading products...
     </p>
 
-    <div id="manage-products-list">
-        <p>Loading products...</p>
-    </div>
+    <div id="manage-products-list"><p>Loading products...</p></div>
+    <button type="button" id="gg-products-toggle" class="secondary-button" hidden>See More Products</button>
 
     <form id="edit-product-form" hidden>
 
@@ -403,17 +401,9 @@
 
         <section class="admin-section" id="recent-orders">
 
-            <div class="admin-section-heading">
-
-                <h2>
-                    Recent Orders
-                </h2>
-
-                <span>
-                    Newest first
-                </span>
-
-            </div>
+            <div class="admin-section-heading"><h2>Orders</h2><span>Newest first</span></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;"><button type="button" id="gg-active-orders" class="primary-button">Active Orders</button><button type="button" id="gg-archived-orders" class="secondary-button">Archived Orders</button></div>
+            <p id="gg-orders-status" role="status"></p>
 
 
             <div id="admin-orders">
@@ -472,7 +462,7 @@
     try {
         const results = await Promise.all([
             ggSupabase.from("products").select("id, stock"),
-            ggSupabase.from("orders").select("*").order("created_at", { ascending: false }).limit(100)
+            ggSupabase.from("orders").select("*").is("archived_at", null).order("created_at", { ascending: false }).limit(100)
         ]);
         const products = results[0].data; const productError = results[0].error;
         const orders = results[1].data; const orderError = results[1].error;
@@ -568,6 +558,10 @@ loadStaffAccounts();
 <script>
 (async function renderRecentOrders() {
     const container = document.getElementById("admin-orders");
+    const showingArchived = new URLSearchParams(location.search).get("archived") === "1";
+    document.getElementById("gg-active-orders")?.addEventListener("click", () => { location.href = "dashboard.html#recent-orders"; });
+    document.getElementById("gg-archived-orders")?.addEventListener("click", () => { location.href = "dashboard.html?archived=1#recent-orders"; });
+    document.getElementById("gg-orders-status").textContent = showingArchived ? "Archived orders — restore an order to return it to the active list." : "Active orders — archived orders are kept separately.";
     if (!container) return;
     const el = (tag, text, className) => {
         const node = document.createElement(tag);
@@ -581,13 +575,16 @@ loadStaffAccounts();
     container.textContent = "Loading orders...";
     try {
         const { data: orders, error } = await ggSupabase
-            .from("orders").select("*").order("created_at", { ascending: false }).limit(50);
+            .from("orders").select("*").order("created_at", { ascending: false }).limit(100);
+        const { data: filteredOrders, error: archiveFilterError } = showingArchived ? await ggSupabase.from("orders").select("*").not("archived_at", "is", null).order("created_at", { ascending: false }).limit(100) : await ggSupabase.from("orders").select("*").is("archived_at", null).order("created_at", { ascending: false }).limit(100);
+        if (archiveFilterError) throw archiveFilterError;
         if (error) throw error;
-        if (!orders || !orders.length) {
+        const visibleOrders = filteredOrders || [];
+        if (!visibleOrders.length) {
             container.replaceChildren(el("p", "No orders yet."));
             return;
         }
-        const ids = orders.map(order => order.id);
+        const ids = visibleOrders.map(order => order.id);
         const { data: items, error: itemError } = await ggSupabase
             .from("order_items")
             .select("order_id, product_name, product_id, unit_price, quantity, selected_variants")
@@ -597,7 +594,7 @@ loadStaffAccounts();
         (items || []).forEach(item => (itemsByOrder[item.order_id] ||= []).push(item));
 
         container.replaceChildren();
-        for (const order of orders) {
+        for (const order of visibleOrders) {
             const reference = "GG-" + String(order.id).toUpperCase();
             const card = el("article");
             card.style.cssText = "background:#fff;border:1px solid #eadde5;border-radius:14px;padding:20px;margin:0 0 18px;box-shadow:0 4px 16px rgba(70,35,50,.05);";
@@ -761,6 +758,19 @@ loadStaffAccounts();
                 actions.appendChild(confirm);
                 card.appendChild(actions);
             }
+            const archiveButton = el("button", showingArchived ? "Restore order" : "Archive order");
+            archiveButton.type = "button"; archiveButton.className = showingArchived ? "primary-button" : "secondary-button";
+            archiveButton.style.marginTop = "14px";
+            archiveButton.addEventListener("click", async () => {
+                const message = showingArchived ? "Restore " + reference + " to active orders?" : "Archive " + reference + "? You can restore it later.";
+                if (!window.confirm(message)) return;
+                archiveButton.disabled = true; archiveButton.textContent = showingArchived ? "Restoring..." : "Archiving...";
+                const { error: archiveError } = await ggSupabase.from("orders").update({ archived_at: showingArchived ? null : new Date().toISOString() }).eq("id", order.id);
+                if (archiveError) { archiveButton.disabled = false; archiveButton.textContent = showingArchived ? "Restore order" : "Archive order"; alert("Could not update this order. Please try again."); return; }
+                card.remove();
+                if (!container.querySelector("article")) container.textContent = showingArchived ? "No archived orders." : "No active orders yet.";
+            });
+            card.appendChild(archiveButton);
             container.appendChild(card);
         }
     } catch (error) {
@@ -768,6 +778,7 @@ loadStaffAccounts();
         container.replaceChildren(el("p","Could not load orders. Please refresh the page."));
     }
 })();;
+
 </script>
 
 
@@ -823,5 +834,6 @@ loadStaffAccounts();
 })();
 </script>
 
+<script src="./admin-pwa.js"></script>
 </body>
 </html>
