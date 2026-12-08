@@ -574,14 +574,11 @@ loadStaffAccounts();
     const orderStatusLabel = value => ({ pending: "Awaiting processing", processing: "Being prepared", packed: "Packed", shipped: "Shipped", delivered: "Delivered" }[String(value || "pending").toLowerCase()] || String(value || "pending").replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase()));
     container.textContent = "Loading orders...";
     try {
-        const { data: orders, error } = await ggSupabase
-            .from("orders").select("*").order("created_at", { ascending: false }).limit(100);
         const { data: filteredOrders, error: archiveFilterError } = showingArchived ? await ggSupabase.from("orders").select("*").not("archived_at", "is", null).order("created_at", { ascending: false }).limit(100) : await ggSupabase.from("orders").select("*").is("archived_at", null).order("created_at", { ascending: false }).limit(100);
         if (archiveFilterError) throw archiveFilterError;
-        if (error) throw error;
         const visibleOrders = filteredOrders || [];
         if (!visibleOrders.length) {
-            container.replaceChildren(el("p", "No orders yet."));
+            container.replaceChildren(el("p", showingArchived ? "No archived orders." : "No active orders yet."));
             return;
         }
         const ids = visibleOrders.map(order => order.id);
